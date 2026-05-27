@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Parcourir les experts · iAplace</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .page-head {
+    padding: 48px 0 32px;
+    border-bottom: 1px solid var(--line);
+  }
+  .breadcrumb {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    margin-bottom: 24px;
+  }
+  .breadcrumb a { color: var(--muted); }
+  .breadcrumb a:hover { color: var(--ink); }
+  .page-head h1 {
+    font-size: 48px;
+    letter-spacing: -0.035em;
+    font-weight: 500;
+    line-height: 1;
+    margin: 0 0 12px;
+  }
+  .page-head .sub {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 600px;
+    line-height: 1.5;
+  }
+  .search-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .search-row .input { height: 52px; border-radius: var(--r-md); }
+  .search-row .input input { font-size: 15px; }
+  .search-row .btn { height: 52px; border-radius: var(--r-md); padding: 0 22px; }
+
+  .browse-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 48px;
+    padding: 40px 0 80px;
+  }
+
+  /* Sidebar filters */
+  .filters-side { position: sticky; top: 88px; align-self: start; }
+  .filter-block { padding: 24px 0; border-bottom: 1px solid var(--line); }
+  .filter-block:first-child { padding-top: 0; }
+  .filter-block h4 {
+    font-size: 12px;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    margin: 0 0 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .filter-options { display: grid; gap: 10px; }
+  .filter-opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .filter-opt input { accent-color: var(--accent); width: 16px; height: 16px; }
+  .filter-opt .count {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .range-bar {
+    position: relative;
+    height: 6px;
+    background: var(--paper-2);
+    border-radius: var(--r-pill);
+    margin: 22px 8px 14px;
+  }
+  .range-bar-fill {
+    position: absolute;
+    left: 20%;
+    right: 30%;
+    top: 0;
+    bottom: 0;
+    background: var(--ink);
+    border-radius: var(--r-pill);
+  }
+  .range-bar-handle {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid var(--ink);
+  }
+  .range-vals { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding: 0 4px;}
+
+  /* Results header */
+  .results-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .results-count { font-size: 14px; color: var(--muted); }
+  .results-count b { color: var(--ink); font-weight: 600; font-family: var(--font-mono); }
+  .sort-select {
+    height: 36px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    padding: 0 14px;
+    background: white;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--ink);
+  }
+
+  .applied-filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .applied-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px 5px 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: var(--r-pill);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .applied-filter button {
+    border: none;
+    background: none;
+    padding: 2px;
+    border-radius: 50%;
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .applied-filter button:hover { background: rgba(91,91,247,0.15); }
+
+  /* Expert grid */
+  .experts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .e-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+  }
+  .e-card:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-card);
+    transform: translateY(-2px);
+  }
+  .e-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .e-card-id {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+  .e-card-name { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .verified-tick {
+    width: 16px;
+    height: 16px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: white;
+  }
+  .e-card-title { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .e-card-loc {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .e-card-bio {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-3);
+    margin: 0;
+  }
+  .e-card-skills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .e-card-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .e-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .e-stat:not(:first-child) { padding-left: 16px; border-left: 1px solid var(--line); }
+  .e-stat-num {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .e-stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .e-card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .e-rate {
+    display: flex;
+    flex-direction: column;
+  }
+  .e-rate-num { font-size: 22px; font-weight: 500; letter-spacing: -0.01em; }
+  .e-rate-num span { font-size: 13px; color: var(--muted); font-weight: 400; }
+  .e-rate-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-family: var(--font-mono); }
+  .e-card-actions { display: flex; gap: 8px; }
+
+  /* Pagination */
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 56px;
+  }
+  .page-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+  }
+  .page-num.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .page-num:hover:not(.active) { border-color: var(--line); color: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><span>iA</span></span>
+      <span>iAplace<span class="brand-dot">.</span></span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link active" href="browse-experts.html">Experts</a>
+      <a class="nav-link" href="browse-missions.html">Missions</a>
+      <a class="nav-link" href="how-it-works.html">Comment ça marche</a>
+      <a class="nav-link collapse-md" href="#">Académie</a>
+      <a class="nav-link collapse-md" href="#">Tarifs</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="role-toggle">
+      <button class="active">Je suis une entreprise</button>
+      <button>Je suis iApreneur</button>
+    </div>
+    <div class="nav-cta">
+      <a class="btn btn-text" href="#">Se connecter</a>
+      <a class="btn btn-primary" href="#">Commencer</a>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE HEAD -->
+<header class="page-head">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Accueil</a>
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      <span style="color: var(--ink)">Parcourir les experts</span>
+    </div>
+    <h1>Parcourir les iApreneurs certifiés</h1>
+    <p class="sub">Chaque expert a passé la certification de 14 semaines de l'Académie. Filtrez par secteur, stack, langue et disponibilité — puis envoyez un brief en un clic.</p>
+
+    <div class="search-row">
+      <div class="input">
+        <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input placeholder="Rechercher par nom, compétence ou entreprise — ex. « RAG pour sinistres hospitaliers »" />
+      </div>
+      <select class="btn btn-ghost" style="appearance:none;-webkit-appearance:none;padding-right:32px;background-position:right 14px center">
+        <option>Tous les secteurs</option>
+        <option>Santé</option>
+        <option>Finance</option>
+      </select>
+      <select class="btn btn-ghost" style="appearance:none;-webkit-appearance:none">
+        <option>Toutes disponibilités</option>
+        <option>Disponible immédiatement</option>
+      </select>
+      <button class="btn btn-primary">Rechercher</button>
+    </div>
+  </div>
+</header>
+
+<!-- BROWSE LAYOUT -->
+<div class="container">
+  <div class="browse-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="filters-side">
+
+      <div class="filter-block">
+        <h4>Secteur</h4>
+        <div class="filter-options">
+          <label class="filter-opt"><input type="checkbox" checked /> Santé <span class="count">312</span></label>
+          <label class="filter-opt"><input type="checkbox" /> Finance &amp; Fintech <span class="count">487</span></label>
+          <label class="filter-opt"><input type="checkbox" /> Retail &amp; E-com <span class="count">256</span></label>
+          <label class="filter-opt"><input type="checkbox" /> Juridique &amp; Conformité <span class="count">178</span></label>
+          <label class="filter-opt"><input type="checkbox" /> Immobilier <span class="count">194</span></label>
+          <label class="filter-opt"><input type="checkbox" /> Logistique &amp; Supply <span class="count">221</span></label>
+          <label class="filter-opt"><input type="checkbox" /> Industrie 4.0 <span class="count">163</span></label>
+        </div>
+        <a href="#" style="font-size:13px;color:var(--accent);font-weight:500;margin-top:12px;display:inline-block">+ 4 autres</a>
+      </div>
+
+      <div class="filter-block">
+        <h4>Spécialité</h4>
+        <div class="filter-options">
+          <label class="filter-opt"><input type="checkbox" checked /> RAG &amp; recherche <span class="count">421</span></label>
+          <label class="filter-opt"><input type="checkbox" /> Agents &amp; outils <span class="count">388</span></label>
+          <label class="filter-opt"><input type="checkbox" /> Automatisation <span class="count">512</span></label>
+          <label class="filter-opt"><input type="checkbox" /> Vision par ordinateur <span class="count">214</span></label>
+          <label class="filter-opt"><input type="checkbox" /> Formation &amp; ateliers <span class="count">186</span></label>
+          <label class="filter-opt"><input type="checkbox" /> Stratégie IA &amp; audit <span class="count">142</span></label>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <h4>Taux horaire</h4>
+        <div class="range-bar">
+          <div class="range-bar-fill"></div>
+          <div class="range-bar-handle" style="left:20%"></div>
+          <div class="range-bar-handle" style="left:70%"></div>
+        </div>
+        <div class="range-vals"><span>€45/hr</span><span>€170/hr</span></div>
+      </div>
+
+      <div class="filter-block">
+        <h4>Disponibilité</h4>
+        <div class="filter-options">
+          <label class="filter-opt"><input type="checkbox" checked /> Disponible immédiatement <span class="count">684</span></label>
+          <label class="filter-opt"><input type="checkbox" /> Sous 2 semaines <span class="count">412</span></label>
+          <label class="filter-opt"><input type="checkbox" /> Sous 1 mois <span class="count">280</span></label>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <h4>Langue</h4>
+        <div class="filter-options">
+          <label class="filter-opt"><input type="checkbox" checked /> Anglais <span class="count">2 184</span></label>
+          <label class="filter-opt"><input type="checkbox" /> Français <span class="count">1 012</span></label>
+          <label class="filter-opt"><input type="checkbox" /> Espagnol <span class="count">624</span></label>
+          <label class="filter-opt"><input type="checkbox" /> Allemand <span class="count">408</span></label>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <h4>Promo de certif.</h4>
+        <div class="filter-options">
+          <label class="filter-opt"><input type="checkbox" /> Promo 07 (nouv.) <span class="count">142</span></label>
+          <label class="filter-opt"><input type="checkbox" /> Promo 06 <span class="count">168</span></label>
+          <label class="filter-opt"><input type="checkbox" /> Promo 05 <span class="count">156</span></label>
+          <label class="filter-opt"><input type="checkbox" /> Niveau Mentor <span class="count">42</span></label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RESULTS -->
+    <main>
+      <div class="results-head">
+        <div class="results-count">Affichage <b>1–12</b> sur <b>2 184</b> experts certifiés</div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <span style="font-size:13px;color:var(--muted)">Trier par</span>
+          <select class="sort-select">
+            <option>Recommandés</option>
+            <option>Mieux notés</option>
+            <option>Tarif croissant</option>
+            <option>Plus de missions</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="applied-filters">
+        <span class="applied-filter">
+          Healthcare
+          <button><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </span>
+        <span class="applied-filter">
+          RAG &amp; search
+          <button><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </span>
+        <span class="applied-filter">
+          Available now
+          <button><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </span>
+        <span class="applied-filter">
+          English
+          <button><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </span>
+        <button style="background:none;border:none;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer">Tout effacer</button>
+      </div>
+
+      <div class="experts-grid">
+
+        <!-- EXPERT CARD 1 -->
+        <a class="e-card" href="expert-profile.html">
+          <div class="e-card-head">
+            <div class="e-card-id">
+              <div class="avatar avatar-56 a-2">EC
+                <div class="avatar-status"></div>
+              </div>
+              <div>
+                <h3 class="e-card-name">Elena Costa <span class="verified-tick"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span></h3>
+                <div class="e-card-title">Architecte RAG · IA Santé</div>
+                <div class="e-card-loc">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-7-10a5 5 0 019-3 5 5 0 019 3c0 5.65-7 10-7 10z"/></svg>
+                  Lisbonne, PT · UTC+0
+                </div>
+              </div>
+            </div>
+            <div class="cert-badge">
+              <span class="cert-badge-mark"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>
+              Cohort 04
+            </div>
+          </div>
+          <p class="e-card-bio">A déployé des systèmes de tri de sinistres et de recherche dans des dossiers cliniques pour 3 assureurs européens. Spécialiste du RAG conforme HIPAA/RGPD.</p>
+          <div class="e-card-skills">
+            <span class="skill-pill">LangChain</span>
+            <span class="skill-pill">Pinecone</span>
+            <span class="skill-pill">GPT-4o</span>
+            <span class="skill-pill">HIPAA</span>
+            <span class="skill-pill">+5</span>
+          </div>
+          <div class="e-card-stats">
+            <div class="e-stat"><span class="e-stat-num">4.96 ★</span><span class="e-stat-label">38 avis</span></div>
+            <div class="e-stat"><span class="e-stat-num">96%</span><span class="e-stat-label">Réussite</span></div>
+            <div class="e-stat"><span class="e-stat-num">&lt; 2h</span><span class="e-stat-label">Réponse</span></div>
+          </div>
+          <div class="e-card-foot">
+            <div class="e-rate">
+              <span class="e-rate-num">€85<span> / hr</span></span>
+              <span class="e-rate-label">+ forfait</span>
+            </div>
+            <div class="e-card-actions">
+              <button class="btn btn-ghost btn-sm">Sauver</button>
+              <button class="btn btn-primary btn-sm">Envoyer brief</button>
+            </div>
+          </div>
+        </a>
+
+        <!-- EXPERT CARD 2 -->
+        <a class="e-card" href="expert-profile.html">
+          <div class="e-card-head">
+            <div class="e-card-id">
+              <div class="avatar avatar-56 a-4">JM
+                <div class="avatar-status"></div>
+              </div>
+              <div>
+                <h3 class="e-card-name">Julien Marais <span class="verified-tick"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span></h3>
+                <div class="e-card-title">Lead Automatisation · Finance</div>
+                <div class="e-card-loc">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-7-10a5 5 0 019-3 5 5 0 019 3c0 5.65-7 10-7 10z"/></svg>
+                  Paris, FR · UTC+1
+                </div>
+              </div>
+            </div>
+            <div class="cert-badge">
+              <span class="cert-badge-mark"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>
+              Cohort 06
+            </div>
+          </div>
+          <p class="e-card-bio">A automatisé 12+ flux back-office pour banques et assureurs mid-market. Bout-en-bout n8n / Make / Python sur mesure.</p>
+          <div class="e-card-skills">
+            <span class="skill-pill">n8n</span>
+            <span class="skill-pill">Zapier</span>
+            <span class="skill-pill">Make</span>
+            <span class="skill-pill">Python</span>
+            <span class="skill-pill">+3</span>
+          </div>
+          <div class="e-card-stats">
+            <div class="e-stat"><span class="e-stat-num">5.00 ★</span><span class="e-stat-label">24 avis</span></div>
+            <div class="e-stat"><span class="e-stat-num">100%</span><span class="e-stat-label">Réussite</span></div>
+            <div class="e-stat"><span class="e-stat-num">&lt; 4h</span><span class="e-stat-label">Réponse</span></div>
+          </div>
+          <div class="e-card-foot">
+            <div class="e-rate">
+              <span class="e-rate-num">€72<span> / hr</span></span>
+              <span class="e-rate-label">+ régie</span>
+            </div>
+            <div class="e-card-actions">
+              <button class="btn btn-ghost btn-sm">Sauver</button>
+              <button class="btn btn-primary btn-sm">Envoyer brief</button>
+            </div>
+          </div>
+        </a>
+
+        <!-- EXPERT CARD 3 -->
+        <a class="e-card" href="expert-profile.html">
+          <div class="e-card-head">
+            <div class="e-card-id">
+              <div class="avatar avatar-56 a-3">SP
+                <div class="avatar-status"></div>
+              </div>
+              <div>
+                <h3 class="e-card-name">Sara Petrova <span class="verified-tick"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span></h3>
+                <div class="e-card-title">Vision par ordinateur · Industrie 4.0</div>
+                <div class="e-card-loc">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-7-10a5 5 0 019-3 5 5 0 019 3c0 5.65-7 10-7 10z"/></svg>
+                  Sofia, BG · UTC+2
+                </div>
+              </div>
+            </div>
+            <div class="cert-badge">
+              <span class="cert-badge-mark"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>
+              Cohort 03
+            </div>
+          </div>
+          <p class="e-card-bio">A déployé des pipelines de détection de défauts dans 4 usines européennes. Inférence edge-first, YOLO + Roboflow + ONNX.</p>
+          <div class="e-card-skills">
+            <span class="skill-pill">YOLO</span>
+            <span class="skill-pill">Roboflow</span>
+            <span class="skill-pill">PyTorch</span>
+            <span class="skill-pill">ONNX</span>
+            <span class="skill-pill">+4</span>
+          </div>
+          <div class="e-card-stats">
+            <div class="e-stat"><span class="e-stat-num">4.92 ★</span><span class="e-stat-label">19 avis</span></div>
+            <div class="e-stat"><span class="e-stat-num">95%</span><span class="e-stat-label">Réussite</span></div>
+            <div class="e-stat"><span class="e-stat-num">&lt; 3h</span><span class="e-stat-label">Réponse</span></div>
+          </div>
+          <div class="e-card-foot">
+            <div class="e-rate">
+              <span class="e-rate-num">€110<span> / hr</span></span>
+              <span class="e-rate-label">+ forfait</span>
+            </div>
+            <div class="e-card-actions">
+              <button class="btn btn-ghost btn-sm">Sauver</button>
+              <button class="btn btn-primary btn-sm">Envoyer brief</button>
+            </div>
+          </div>
+        </a>
+
+        <!-- EXPERT CARD 4 -->
+        <a class="e-card" href="expert-profile.html">
+          <div class="e-card-head">
+            <div class="e-card-id">
+              <div class="avatar avatar-56 a-6">DK
+                <div class="avatar-status" style="background:var(--warn)"></div>
+              </div>
+              <div>
+                <h3 class="e-card-name">Daniel Kim <span class="verified-tick"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span></h3>
+                <div class="e-card-title">Lead formation IA · Ateliers</div>
+                <div class="e-card-loc">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-7-10a5 5 0 019-3 5 5 0 019 3c0 5.65-7 10-7 10z"/></svg>
+                  Berlin, DE · UTC+1
+                </div>
+              </div>
+            </div>
+            <div class="cert-badge" style="background:var(--accent);">
+              <span class="cert-badge-mark" style="background:white;"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#5B5BF7" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>
+              Mentor
+            </div>
+          </div>
+          <p class="e-card-bio">A conçu des programmes d'acculturation IA pour 4 entreprises du Fortune 1000. Prompt eng., choix de modèles, briefings exécutifs.</p>
+          <div class="e-card-skills">
+            <span class="skill-pill">Ateliers</span>
+            <span class="skill-pill">Prompt eng.</span>
+            <span class="skill-pill">Strategy</span>
+            <span class="skill-pill">Curriculum</span>
+          </div>
+          <div class="e-card-stats">
+            <div class="e-stat"><span class="e-stat-num">4.98 ★</span><span class="e-stat-label">52 avis</span></div>
+            <div class="e-stat"><span class="e-stat-num">98%</span><span class="e-stat-label">Réussite</span></div>
+            <div class="e-stat"><span class="e-stat-num">&lt; 6h</span><span class="e-stat-label">Réponse</span></div>
+          </div>
+          <div class="e-card-foot">
+            <div class="e-rate">
+              <span class="e-rate-num">€140<span> / hr</span></span>
+              <span class="e-rate-label">+ forfait</span>
+            </div>
+            <div class="e-card-actions">
+              <button class="btn btn-ghost btn-sm">Sauver</button>
+              <button class="btn btn-primary btn-sm">Envoyer brief</button>
+            </div>
+          </div>
+        </a>
+
+        <!-- EXPERT CARD 5 -->
+        <a class="e-card" href="expert-profile.html">
+          <div class="e-card-head">
+            <div class="e-card-id">
+              <div class="avatar avatar-56 a-5">MR
+                <div class="avatar-status"></div>
+              </div>
+              <div>
+                <h3 class="e-card-name">Mateo Reyes <span class="verified-tick"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span></h3>
+                <div class="e-card-title">Workflows agentiques · Retail</div>
+                <div class="e-card-loc">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-7-10a5 5 0 019-3 5 5 0 019 3c0 5.65-7 10-7 10z"/></svg>
+                  Madrid, ES · UTC+1
+                </div>
+              </div>
+            </div>
+            <div class="cert-badge">
+              <span class="cert-badge-mark"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>
+              Cohort 05
+            </div>
+          </div>
+          <p class="e-card-bio">Crée des agents support &amp; ops connectés à Shopify, NetSuite, Zendesk. Adore les CSV mal foutus.</p>
+          <div class="e-card-skills">
+            <span class="skill-pill">LangGraph</span>
+            <span class="skill-pill">Shopify</span>
+            <span class="skill-pill">Zendesk</span>
+            <span class="skill-pill">+6</span>
+          </div>
+          <div class="e-card-stats">
+            <div class="e-stat"><span class="e-stat-num">4.89 ★</span><span class="e-stat-label">31 avis</span></div>
+            <div class="e-stat"><span class="e-stat-num">93%</span><span class="e-stat-label">Réussite</span></div>
+            <div class="e-stat"><span class="e-stat-num">&lt; 1h</span><span class="e-stat-label">Réponse</span></div>
+          </div>
+          <div class="e-card-foot">
+            <div class="e-rate">
+              <span class="e-rate-num">€68<span> / hr</span></span>
+              <span class="e-rate-label">+ régie</span>
+            </div>
+            <div class="e-card-actions">
+              <button class="btn btn-ghost btn-sm">Sauver</button>
+              <button class="btn btn-primary btn-sm">Envoyer brief</button>
+            </div>
+          </div>
+        </a>
+
+        <!-- EXPERT CARD 6 -->
+        <a class="e-card" href="expert-profile.html">
+          <div class="e-card-head">
+            <div class="e-card-id">
+              <div class="avatar avatar-56 a-7">AO
+                <div class="avatar-status"></div>
+              </div>
+              <div>
+                <h3 class="e-card-name">Aïcha Ouattara <span class="verified-tick"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span></h3>
+                <div class="e-card-title">IA juridique · Intelligence contractuelle</div>
+                <div class="e-card-loc">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-7-10a5 5 0 019-3 5 5 0 019 3c0 5.65-7 10-7 10z"/></svg>
+                  Bruxelles, BE · UTC+1
+                </div>
+              </div>
+            </div>
+            <div class="cert-badge">
+              <span class="cert-badge-mark"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>
+              Cohort 04
+            </div>
+          </div>
+          <p class="e-card-bio">Ancienne juriste d'entreprise devenue builder IA. Revue de contrats, préparation à l'EU AI Act, pipelines d'eDiscovery.</p>
+          <div class="e-card-skills">
+            <span class="skill-pill">Claude</span>
+            <span class="skill-pill">LegalBench</span>
+            <span class="skill-pill">Harvey-style</span>
+            <span class="skill-pill">+2</span>
+          </div>
+          <div class="e-card-stats">
+            <div class="e-stat"><span class="e-stat-num">4.94 ★</span><span class="e-stat-label">22 avis</span></div>
+            <div class="e-stat"><span class="e-stat-num">97%</span><span class="e-stat-label">Réussite</span></div>
+            <div class="e-stat"><span class="e-stat-num">&lt; 5h</span><span class="e-stat-label">Réponse</span></div>
+          </div>
+          <div class="e-card-foot">
+            <div class="e-rate">
+              <span class="e-rate-num">€125<span> / hr</span></span>
+              <span class="e-rate-label">+ forfait</span>
+            </div>
+            <div class="e-card-actions">
+              <button class="btn btn-ghost btn-sm">Sauver</button>
+              <button class="btn btn-primary btn-sm">Envoyer brief</button>
+            </div>
+          </div>
+        </a>
+
+      </div>
+
+      <div class="pagination">
+        <button class="page-num"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button class="page-num active">1</button>
+        <button class="page-num">2</button>
+        <button class="page-num">3</button>
+        <button class="page-num">4</button>
+        <span style="color:var(--muted);font-family:var(--font-mono);padding:0 6px">…</span>
+        <button class="page-num">182</button>
+        <button class="page-num"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+    </main>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><span>iA</span></span>
+        <span>iAplace<span class="brand-dot">.</span></span>
+      </a>
+      <p style="font-size:14px;color:var(--muted);max-width:280px;line-height:1.55;margin-top:16px">
+        La marketplace des spécialistes IA validés par l'Académie.
+      </p>
+    </div>
+    <div>
+      <h5>Marketplace</h5>
+      <ul>
+        <li><a href="browse-experts.html">Parcourir les experts</a></li>
+        <li><a href="browse-missions.html">Parcourir les missions</a></li>
+        <li><a href="how-it-works.html">Comment ça marche</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Académie</h5>
+      <ul>
+        <li><a href="#">Programme</a></li>
+        <li><a href="#">Certification</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Société</h5>
+      <ul>
+        <li><a href="#">À propos</a></li>
+        <li><a href="#">Confiance &amp; sécurité</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2026 iAplace SAS</div>
+    <div>v2.4 · statut : tous systèmes opérationnels</div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.role-toggle button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Elena Costa · Architecte RAG · iAplace</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .profile-head {
+    padding: 48px 0 32px;
+  }
+  .breadcrumb {
+    display: flex; gap: 8px; align-items: center;
+    font-size: 13px; color: var(--muted); font-family: var(--font-mono);
+    margin-bottom: 24px;
+  }
+  .breadcrumb a { color: var(--muted); }
+  .breadcrumb a:hover { color: var(--ink); }
+
+  .profile-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 56px;
+    padding-bottom: 80px;
+  }
+
+  /* HERO */
+  .profile-hero {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    padding: 40px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .profile-hero-bg {
+    position: absolute;
+    top: -100px;
+    right: -50px;
+    width: 400px;
+    height: 240px;
+    background: radial-gradient(ellipse, rgba(91,91,247,0.15), transparent 60%);
+    filter: blur(60px);
+    pointer-events: none;
+  }
+  .profile-hero-top {
+    display: flex;
+    gap: 28px;
+    align-items: flex-start;
+    position: relative;
+  }
+  .profile-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 28px;
+    background: linear-gradient(135deg, #C7D2FE, #6366F1);
+    display: grid;
+    place-items: center;
+    font-size: 44px;
+    font-weight: 600;
+    color: #312E81;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .profile-avatar .avail-dot {
+    position: absolute;
+    bottom: 6px;
+    right: 6px;
+    width: 20px;
+    height: 20px;
+    background: var(--signal);
+    border-radius: 50%;
+    border: 4px solid white;
+  }
+  .profile-id { flex: 1; }
+  .profile-name {
+    font-size: 40px;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .verified-tick-lg {
+    width: 26px;
+    height: 26px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: white;
+  }
+  .profile-title {
+    font-size: 18px;
+    color: var(--muted);
+    margin: 0 0 16px;
+  }
+  .profile-meta-row {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+  .profile-meta-row > span { display: inline-flex; align-items: center; gap: 6px; }
+
+  .profile-tags {
+    display: flex;
+    gap: 8px;
+    margin-top: 28px;
+  }
+
+  .profile-hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-top: 32px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .ph-stat { padding: 0 24px; border-left: 1px solid var(--line); }
+  .ph-stat:first-child { padding-left: 0; border-left: none; }
+  .ph-stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-family: var(--font-mono);
+    margin-bottom: 8px;
+  }
+  .ph-stat-val {
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .ph-stat-val span { color: var(--muted); font-size: 14px; font-weight: 400; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 32px;
+  }
+  .tab {
+    padding: 12px 18px;
+    font-size: 14px;
+    color: var(--muted);
+    border: none;
+    background: transparent;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    cursor: pointer;
+    font-weight: 500;
+    font-family: inherit;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.active { color: var(--ink); border-bottom-color: var(--ink); }
+  .tab .count {
+    margin-left: 6px;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  /* SECTIONS */
+  .sec { margin-bottom: 48px; }
+  .sec h3 {
+    font-size: 22px;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+    margin: 0 0 20px;
+  }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+  }
+  .about-grid p { font-size: 15px; line-height: 1.6; color: var(--ink-3); margin: 0; }
+  .lang-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .lang-list li { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+  .lang-flag {
+    width: 28px;
+    height: 20px;
+    border-radius: 4px;
+    background: var(--paper-2);
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    border: 1px solid var(--line);
+  }
+  .lang-level {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* SKILLS */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px 24px;
+  }
+  .skill-row {
+    display: grid;
+    grid-template-columns: 140px 1fr 50px;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .skill-bar {
+    height: 6px;
+    background: var(--paper-2);
+    border-radius: var(--r-pill);
+    overflow: hidden;
+  }
+  .skill-bar-fill { height: 100%; background: var(--ink); border-radius: var(--r-pill); }
+  .skill-name { font-size: 14px; font-weight: 500; }
+  .skill-pct { font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-align: right; }
+
+  /* MISSIONS */
+  .mission-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 24px;
+    margin-bottom: 12px;
+  }
+  .mission-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 14px;
+  }
+  .mission-card-title { font-size: 17px; font-weight: 500; letter-spacing: -0.01em; margin: 0 0 6px; }
+  .mission-card-meta { font-size: 13px; color: var(--muted); }
+  .mission-card-result {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--signal-soft);
+    color: #047857;
+    border-radius: var(--r-pill);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .mission-card-body { font-size: 14px; color: var(--ink-3); line-height: 1.55; margin: 0 0 16px; }
+  .mission-card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+  }
+  .mission-card-foot .review {
+    font-size: 13px;
+    color: var(--ink-3);
+    font-style: italic;
+    flex: 1;
+    margin-right: 24px;
+  }
+
+  /* REVIEWS */
+  .review-card {
+    border-bottom: 1px solid var(--line);
+    padding: 24px 0;
+  }
+  .review-card:first-child { padding-top: 0; }
+  .review-head { display: flex; gap: 16px; margin-bottom: 14px; }
+  .review-author-name { font-size: 14px; font-weight: 500; }
+  .review-author-role { font-size: 12px; color: var(--muted); }
+  .review-stars { font-size: 14px; color: var(--ink); margin-left: auto; font-weight: 500; }
+  .review-text { font-size: 15px; color: var(--ink-3); line-height: 1.6; margin: 0 0 12px; }
+  .review-date { font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
+
+  /* SIDEBAR */
+  .side { position: sticky; top: 88px; align-self: start; }
+  .side-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    padding: 28px;
+    margin-bottom: 16px;
+  }
+  .side-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+  .rate-display {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .rate-display .num { font-size: 44px; letter-spacing: -0.03em; font-weight: 500; line-height: 1; }
+  .rate-display .unit { font-size: 16px; color: var(--muted); }
+  .rate-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+  .side-options {
+    list-style: none; padding: 0; margin: 0 0 24px;
+    display: grid; gap: 12px;
+  }
+  .side-option {
+    display: grid;
+    grid-template-columns: 18px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    cursor: pointer;
+  }
+  .side-option.selected { border-color: var(--ink); background: var(--paper); }
+  .radio {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 1.5px solid var(--line-strong);
+    position: relative;
+  }
+  .side-option.selected .radio { border-color: var(--ink); }
+  .side-option.selected .radio::after {
+    content: ''; position: absolute; inset: 4px;
+    background: var(--ink); border-radius: 50%;
+  }
+  .so-name { font-size: 14px; font-weight: 500; }
+  .so-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .so-price { font-family: var(--font-mono); font-size: 14px; font-weight: 500; }
+
+  .trust-list {
+    list-style: none; padding: 0; margin: 0;
+    display: grid; gap: 14px;
+  }
+  .trust-list li {
+    display: flex; gap: 12px; align-items: flex-start;
+    font-size: 13px; color: var(--ink-3);
+  }
+  .trust-list svg { color: var(--signal); flex-shrink: 0; margin-top: 2px; }
+  .trust-list strong { display: block; color: var(--ink); font-weight: 500; margin-bottom: 2px; }
+
+  /* Cert card */
+  .cert-card {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--r-xl);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cert-card-bg {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 80% 30%, rgba(91,91,247,0.4), transparent 60%);
+    pointer-events: none;
+  }
+  .cert-card-inner { position: relative; z-index: 1; }
+  .cert-card-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 14px;
+  }
+  .cert-card-seal {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 18px;
+  }
+  .cert-seal-icon {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: grid; place-items: center;
+    color: white;
+  }
+  .cert-card-title { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
+  .cert-card-sub { font-size: 13px; color: rgba(250,250,247,0.6); }
+  .cert-card-row {
+    display: flex; justify-content: space-between;
+    padding: 10px 0;
+    border-top: 1px dashed rgba(255,255,255,0.15);
+    font-size: 13px;
+  }
+  .cert-card-row span:first-child { color: rgba(250,250,247,0.6); }
+  .cert-card-row span:last-child { color: var(--paper); font-family: var(--font-mono); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><span>iA</span></span>
+      <span>iAplace<span class="brand-dot">.</span></span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link active" href="browse-experts.html">Experts</a>
+      <a class="nav-link" href="browse-missions.html">Missions</a>
+      <a class="nav-link" href="how-it-works.html">Comment ça marche</a>
+      <a class="nav-link collapse-md" href="#">Académie</a>
+      <a class="nav-link collapse-md" href="#">Tarifs</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="role-toggle">
+      <button class="active">Je suis une entreprise</button>
+      <button>Je suis iApreneur</button>
+    </div>
+    <div class="nav-cta">
+      <a class="btn btn-text" href="#">Se connecter</a>
+      <a class="btn btn-primary" href="#">Commencer</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="profile-head">
+    <div class="breadcrumb">
+      <a href="index.html">Accueil</a>
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      <a href="browse-experts.html">Experts</a>
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      <span style="color: var(--ink)">Elena Costa</span>
+    </div>
+  </div>
+
+  <div class="profile-layout">
+
+    <!-- MAIN -->
+    <main>
+      <div class="profile-hero">
+        <div class="profile-hero-bg"></div>
+        <div class="profile-hero-top">
+          <div class="profile-avatar">
+            EC
+            <div class="avail-dot"></div>
+          </div>
+          <div class="profile-id">
+            <h1 class="profile-name">
+              Elena Costa
+              <span class="verified-tick-lg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>
+            </h1>
+            <p class="profile-title">Architecte RAG · IA Santé Specialist</p>
+            <div class="profile-meta-row">
+              <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-7-10a5 5 0 019-3 5 5 0 019 3c0 5.65-7 10-7 10z"/></svg> Lisbonne, PT · UTC+0</span>
+              <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Disponible · répond en &lt;2h</span>
+              <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9 6 9-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg> Inscrite en juil. 2024</span>
+            </div>
+            <div class="profile-tags">
+              <span class="cert-badge">
+                <span class="cert-badge-mark"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>
+                Académie · Promo 04
+              </span>
+              <span class="pill" style="background:#FCE7F3;color:#BE185D;border-color:transparent">Santé</span>
+              <span class="pill pill-accent">RAG &amp; search</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-hero-stats">
+          <div class="ph-stat">
+            <div class="ph-stat-label">Note</div>
+            <div class="ph-stat-val">4.96 <span>★</span></div>
+          </div>
+          <div class="ph-stat">
+            <div class="ph-stat-label">Avis</div>
+            <div class="ph-stat-val">38</div>
+          </div>
+          <div class="ph-stat">
+            <div class="ph-stat-label">Taux de réussite</div>
+            <div class="ph-stat-val">96<span>%</span></div>
+          </div>
+          <div class="ph-stat">
+            <div class="ph-stat-label">Total facturé</div>
+            <div class="ph-stat-val">€118<span>k</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABS -->
+      <div class="tabs">
+        <button class="tab active">Vue d'ensemble</button>
+        <button class="tab">Missions passées <span class="count">14</span></button>
+        <button class="tab">Avis <span class="count">38</span></button>
+        <button class="tab">Certifications <span class="count">3</span></button>
+      </div>
+
+      <!-- ABOUT -->
+      <section class="sec">
+        <h3>À propos</h3>
+        <div class="about-grid">
+          <p>Je suis architecte RAG spécialisée en santé et assurance. Sur les trois dernières années, j'ai livré des systèmes de tri de sinistres et de recherche dans des dossiers cliniques pour trois assureurs européens et un groupe hospitalier de 12 cliniques. Je me concentre sur les parties ingrates : pipelines de données conformes HIPAA/RGPD, harnais d'évaluation qui détectent vraiment les régressions, et intégrations qui survivent à une vraie DSI.</p>
+          <p>Diplômée de l'Académie en Promo 04 (mars 2024), je suis aujourd'hui mentore de deux iApreneurs de la Promo 07. Je privilégie les missions au forfait de 4 à 10 semaines ; je garde toujours un créneau pour des audits diagnostics (~1 semaine) pour les équipes qui se demandent si elles ont vraiment besoin de RAG. Je travaille en anglais, portugais et espagnol.</p>
+        </div>
+        <ul class="lang-list" style="margin-top:28px;grid-template-columns:repeat(3,1fr);display:grid;gap:16px">
+          <li><span class="lang-flag">EN</span> Anglais <span class="lang-level">Natif</span></li>
+          <li><span class="lang-flag">PT</span> Portugais <span class="lang-level">Natif</span></li>
+          <li><span class="lang-flag">ES</span> Espagnol <span class="lang-level">Courant</span></li>
+        </ul>
+      </section>
+
+      <!-- SKILLS -->
+      <section class="sec">
+        <h3>Compétences &amp; stack</h3>
+        <div class="skills-grid">
+          <div class="skill-row">
+            <span class="skill-name">LangChain / LangGraph</span>
+            <div class="skill-bar"><div class="skill-bar-fill" style="width:96%"></div></div>
+            <span class="skill-pct">96%</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-name">Bases vectorielles (Pinecone, pgvector)</span>
+            <div class="skill-bar"><div class="skill-bar-fill" style="width:92%"></div></div>
+            <span class="skill-pct">92%</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-name">Orchestration GPT-4o &amp; Claude</span>
+            <div class="skill-bar"><div class="skill-bar-fill" style="width:90%"></div></div>
+            <span class="skill-pct">90%</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-name">Pipelines HIPAA / RGPD</span>
+            <div class="skill-bar"><div class="skill-bar-fill" style="width:88%"></div></div>
+            <span class="skill-pct">88%</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-name">FastAPI &amp; Python</span>
+            <div class="skill-bar"><div class="skill-bar-fill" style="width:84%"></div></div>
+            <span class="skill-pct">84%</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-name">Harnais d'éval (Ragas, Phoenix)</span>
+            <div class="skill-bar"><div class="skill-bar-fill" style="width:80%"></div></div>
+            <span class="skill-pct">80%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAST MISSIONS -->
+      <section class="sec">
+        <h3>Missions récentes</h3>
+
+        <div class="mission-card">
+          <div class="mission-card-top">
+            <div>
+              <h4 class="mission-card-title">Pipeline RAG de tri de sinistres pour une mutuelle régionale</h4>
+              <div class="mission-card-meta">Sirius Mutuelle Santé · nov. 2025 — janv. 2026 · 9 semaines</div>
+            </div>
+            <span class="mission-card-result">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
+              Livré · 42 500 €
+            </span>
+          </div>
+          <p class="mission-card-body">Pipeline bout-en-bout ingérant 2,4M de sinistres historiques avec rédaction PHI au repos. Couche RAG sur LangChain + pgvector avec un harnais d'évaluation couvrant 18 catégories de sinistres. Temps de tri moyen réduit de 4,2 jours à 11h en pilote.</p>
+          <div class="mission-card-foot">
+            <p class="review">« Elena a piloté la mission comme une lead engineering senior — pas comme une simple freelance. Nous avons prolongé deux fois. »</p>
+            <span class="stars">★ 5.00</span>
+          </div>
+        </div>
+
+        <div class="mission-card">
+          <div class="mission-card-top">
+            <div>
+              <h4 class="mission-card-title">Recherche sémantique de dossiers cliniques pour un groupe hospitalier (12 sites)</h4>
+              <div class="mission-card-meta">Cliniques Halcyon · juil. 2025 — sept. 2025 · 7 semaines</div>
+            </div>
+            <span class="mission-card-result">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
+              Livré · 31 200 €
+            </span>
+          </div>
+          <p class="mission-card-body">Index recherchable de 380k dossiers cliniques anonymisés. Embeddings personnalisés ajustés au vocabulaire médical portugais. Déployé dans le VPC hospitalier ; aucune donnée patient ne quitte le périmètre.</p>
+          <div class="mission-card-foot">
+            <p class="review">« Les équipes au contact patient ont économisé ~6h/semaine chacune. Le doc de transfert technique était le meilleur que j'aie vu. »</p>
+            <span class="stars">★ 4.90</span>
+          </div>
+        </div>
+
+        <div class="mission-card">
+          <div class="mission-card-top">
+            <div>
+              <h4 class="mission-card-title">Audit RAG pour une startup télémédecine en Série B</h4>
+              <div class="mission-card-meta">(nom sous NDA) · mai 2025 · 1 semaine</div>
+            </div>
+            <span class="mission-card-result">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
+              Livré · 6 500 €
+            </span>
+          </div>
+          <p class="mission-card-body">Audit de 5 jours d'un système RAG existant. Plan de remédiation evals-first ; l'équipe a implémenté en autonomie sur le mois suivant.</p>
+          <div class="mission-card-foot">
+            <p class="review">« Le type de consultante qui arrive pour une semaine et vous fait gagner trois mois. On rebooke. »</p>
+            <span class="stars">★ 5.00</span>
+          </div>
+        </div>
+
+        <a href="#" style="display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-size:14px;font-weight:500;margin-top:8px">
+          Voir 11 autres missions
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </a>
+      </section>
+
+      <!-- REVIEWS -->
+      <section class="sec">
+        <h3>Avis</h3>
+
+        <div class="review-card">
+          <div class="review-head">
+            <div class="avatar avatar-40 a-1">SH</div>
+            <div>
+              <div class="review-author-name">Sofia Henriques</div>
+              <div class="review-author-role">CTO chez Sirius Mutuelle Santé</div>
+            </div>
+            <span class="review-stars">★★★★★ 5.00</span>
+          </div>
+          <p class="review-text">« Nous avons prolongé deux fois le contrat d'Elena. C'est la rare spécialiste IA qui traite l'intégration et la conformité comme de l'ingénierie de premier ordre — pas comme une corvée. Notre pilote de tri de sinistres est aujourd'hui la norme en production. »</p>
+          <div class="review-date">FÉV. 2026 · MISSION DE 9 SEMAINES</div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-head">
+            <div class="avatar avatar-40 a-6">RT</div>
+            <div>
+              <div class="review-author-name">Rui Teixeira</div>
+              <div class="review-author-role">Head of Engineering, Cliniques Halcyon</div>
+            </div>
+            <span class="review-stars">★★★★★ 4.90</span>
+          </div>
+          <p class="review-text">« Calme sous pression et rigoureuse côté évaluation. Le déploiement dans notre VPC s'est fait sans résistance de la DSI — tout est dit. Documentation excellente. »</p>
+          <div class="review-date">OCT. 2025 · MISSION DE 7 SEMAINES</div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-head">
+            <div class="avatar avatar-40 a-7">MV</div>
+            <div>
+              <div class="review-author-name">Marc Vandermeer</div>
+              <div class="review-author-role">VP Produit (NDA)</div>
+            </div>
+            <span class="review-stars">★★★★★ 5.00</span>
+          </div>
+          <p class="review-text">« Cinq jours, une honnêteté brutale et une feuille de route qu'on a vraiment exécutée. Nous avons évité une mauvaise direction qui nous aurait coûté un trimestre. Chaque euro de l'audit en valait la peine. »</p>
+          <div class="review-date">JUIN 2025 · MISSION DE 1 SEMAINE</div>
+        </div>
+
+        <a href="#" style="display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-size:14px;font-weight:500;margin-top:8px">
+          Voir les 38 avis
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </a>
+      </section>
+
+    </main>
+
+    <!-- SIDEBAR -->
+    <aside class="side">
+
+      <!-- Booking card -->
+      <div class="side-card">
+        <div class="side-card-head">
+          <div>
+            <div class="rate-display">
+              <span class="num">€85</span>
+              <span class="unit">/ heure</span>
+            </div>
+            <div class="rate-sub">Ou forfait à partir de 6 500 €</div>
+          </div>
+          <span class="pill pill-signal"><span class="dot"></span> Disponible</span>
+        </div>
+
+        <ul class="side-options">
+          <li class="side-option selected">
+            <span class="radio"></span>
+            <div>
+              <div class="so-name">Envoyer un brief</div>
+              <div class="so-sub">Recevez une proposition cadrée en &lt;48h</div>
+            </div>
+            <span class="so-price">Gratuit</span>
+          </li>
+          <li class="side-option">
+            <span class="radio"></span>
+            <div>
+              <div class="so-name">Réserver un appel intro de 30 min</div>
+              <div class="so-sub">Mer. 28 · prochaine dispo 14h00</div>
+            </div>
+            <span class="so-price">Gratuit</span>
+          </li>
+          <li class="side-option">
+            <span class="radio"></span>
+            <div>
+              <div class="so-name">Audit RAG d'une semaine</div>
+              <div class="so-sub">Audit + plan de remédiation</div>
+            </div>
+            <span class="so-price">€6.5k</span>
+          </li>
+        </ul>
+
+        <button class="btn btn-primary" style="width:100%;height:48px">
+          Continuer
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </button>
+        <button class="btn btn-ghost" style="width:100%;margin-top:8px;height:44px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.5-2 2-3.5 2-5.5A5.5 5.5 0 0015.5 3c-1.8 0-3.5 1-4.5 2.5A5.49 5.49 0 008 3 5.5 5.5 0 003 8.5c0 2 .5 3.5 2 5.5l7 7z"/></svg>
+          Ajouter à la shortlist
+        </button>
+      </div>
+
+      <!-- Certification card -->
+      <div class="cert-card">
+        <div class="cert-card-bg"></div>
+        <div class="cert-card-inner">
+          <div class="cert-card-label">— CERTIFICATION ACADÉMIE</div>
+          <div class="cert-card-seal">
+            <div class="cert-seal-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div>
+              <div class="cert-card-title">Vérifié par l'Académie</div>
+              <div class="cert-card-sub">Promo 04 · 2024</div>
+            </div>
+          </div>
+          <div class="cert-card-row">
+            <span>Spécialisation</span>
+            <span>RAG &amp; Recherche</span>
+          </div>
+          <div class="cert-card-row">
+            <span>Re-certifiée</span>
+            <span>T4 2025</span>
+          </div>
+          <div class="cert-card-row">
+            <span>Statut mentor</span>
+            <span>Oui · 2 mentorés</span>
+          </div>
+          <div class="cert-card-row">
+            <span>ID de certif.</span>
+            <span>iA-04-1837</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trust card -->
+      <div class="side-card">
+        <h4 style="font-size:12px;font-family:var(--font-mono);color:var(--muted);margin:0 0 16px;text-transform:uppercase;letter-spacing:0.06em">Confiance &amp; sécurité</h4>
+        <ul class="trust-list">
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg>
+            <div><strong>Identité vérifiée</strong>Pièce d'identité &amp; adresse confirmées.</div>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg>
+            <div><strong>Vérifié pour les missions sensibles</strong>Santé &amp; finance.</div>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg>
+            <div><strong>Séquestre protégé</strong>Fonds libérés à l'approbation de chaque jalon.</div>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg>
+            <div><strong>Satisfait ou remboursé</strong>Remboursement sous 7 jours si ce n'est pas le bon match.</div>
+          </li>
+        </ul>
+      </div>
+
+    </aside>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><span>iA</span></span>
+        <span>iAplace<span class="brand-dot">.</span></span>
+      </a>
+      <p style="font-size:14px;color:var(--muted);max-width:280px;line-height:1.55;margin-top:16px">La marketplace des spécialistes IA validés par l'Académie.</p>
+    </div>
+    <div>
+      <h5>Marketplace</h5>
+      <ul>
+        <li><a href="browse-experts.html">Parcourir les experts</a></li>
+        <li><a href="browse-missions.html">Parcourir les missions</a></li>
+        <li><a href="how-it-works.html">Comment ça marche</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Académie</h5>
+      <ul>
+        <li><a href="#">Programme</a></li>
+        <li><a href="#">Certification</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Société</h5>
+      <ul>
+        <li><a href="#">À propos</a></li>
+        <li><a href="#">Confiance &amp; sécurité</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2026 iAplace SAS</div>
+    <div>v2.4 · statut : tous systèmes opérationnels</div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.role-toggle button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      t.parentElement.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      t.classList.add('active');
+    });
+  });
+  document.querySelectorAll('.side-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      opt.parentElement.querySelectorAll('.side-option').forEach(b => b.classList.remove('selected'));
+      opt.classList.add('selected');
+    });
+  });
+</script>
+
+</body>
+</html>

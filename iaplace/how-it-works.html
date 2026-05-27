@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Comment ça marche · iAplace</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .hiw-hero {
+    padding: 80px 0 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hiw-hero h1 {
+    font-size: 72px;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-weight: 500;
+    margin: 16px 0 24px;
+  }
+  .hiw-hero p {
+    font-size: 19px;
+    color: var(--muted);
+    max-width: 640px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+  .hiw-hero-glow {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 320px;
+    background: radial-gradient(ellipse, rgba(91,91,247,0.2), transparent 60%);
+    filter: blur(80px);
+    pointer-events: none;
+  }
+
+  /* Audience tabs */
+  .audience-tabs {
+    display: inline-flex;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    padding: 4px;
+    margin: 40px auto 0;
+    box-shadow: var(--shadow-card);
+    position: relative;
+  }
+  .audience-tabs button {
+    border: none;
+    background: transparent;
+    padding: 12px 28px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--muted);
+    border-radius: var(--r-pill);
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .audience-tabs button.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .aud-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .aud-dot.iap { background: var(--signal); }
+
+  /* Track header */
+  .track {
+    padding: 80px 0;
+    position: relative;
+  }
+  .track-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .track-label::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--muted-2);
+  }
+  .track-title {
+    font-size: 56px;
+    letter-spacing: -0.035em;
+    font-weight: 500;
+    line-height: 1.05;
+    margin: 0 0 20px;
+    max-width: 800px;
+  }
+  .track-sub {
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.5;
+    margin: 0 0 64px;
+  }
+
+  /* Steps */
+  .steps {
+    display: grid;
+    gap: 32px;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 90px 1fr 560px;
+    gap: 56px;
+    padding: 40px 0;
+    border-top: 1px solid var(--line);
+    align-items: start;
+  }
+  .step-number {
+    font-family: var(--font-mono);
+    font-size: 56px;
+    font-weight: 400;
+    color: var(--ink);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .step-number span {
+    color: var(--muted-2);
+    font-size: 24px;
+    display: block;
+    margin-bottom: 6px;
+    letter-spacing: 0.05em;
+  }
+  .step-title {
+    font-size: 32px;
+    letter-spacing: -0.025em;
+    font-weight: 500;
+    line-height: 1.1;
+    margin: 0 0 16px;
+  }
+  .step-desc {
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin: 0 0 20px;
+  }
+  .step-bullets {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .step-bullets li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+  .step-bullets svg {
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+  .iap-mode .step-bullets svg { color: var(--signal); }
+
+  /* Illustration card on the right */
+  .step-illus {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Step 1 - Brief form mockup */
+  .illus-brief {
+    display: grid;
+    gap: 14px;
+  }
+  .illus-brief .field {
+    display: grid;
+    gap: 6px;
+  }
+  .illus-brief label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-family: var(--font-mono);
+  }
+  .illus-brief .value {
+    height: 36px;
+    padding: 0 14px;
+    background: var(--paper-2);
+    border-radius: var(--r-md);
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .illus-brief textarea-fake {
+    display: block;
+    padding: 12px 14px;
+    min-height: 80px;
+    background: var(--paper-2);
+    border-radius: var(--r-md);
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .illus-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* Step 2 - Proposal cards */
+  .illus-proposals { display: grid; gap: 8px; }
+  .illus-prop {
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    gap: 12px;
+    align-items: center;
+  }
+  .illus-prop.match {
+    border-color: var(--ink);
+    background: var(--paper);
+  }
+  .illus-prop-meta {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+  .illus-prop-name { font-size: 13px; font-weight: 500; }
+  .illus-prop-bid {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .illus-prop-bid span { color: var(--muted); font-weight: 400; display: block; font-size: 10px; }
+
+  /* Step 3 - Milestones */
+  .illus-milestones { display: grid; gap: 0; }
+  .illus-ms {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px dashed var(--line);
+    align-items: center;
+  }
+  .illus-ms:last-child { border-bottom: none; }
+  .illus-ms-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    color: var(--muted-2);
+  }
+  .illus-ms.done .illus-ms-dot {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .illus-ms.active .illus-ms-dot {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .illus-ms-name { font-size: 13px; font-weight: 500; }
+  .illus-ms-sub { font-size: 11px; color: var(--muted); font-family: var(--font-mono); }
+  .illus-ms-amount { font-family: var(--font-mono); font-size: 12px; font-weight: 500; }
+
+  /* iApreneur-only: receive briefs illus */
+  .illus-briefs { display: grid; gap: 10px; }
+  .illus-brief-row {
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 14px;
+  }
+  .illus-brief-row .name { font-size: 12px; color: var(--muted); font-family: var(--font-mono); margin-bottom: 4px;}
+  .illus-brief-row .title { font-size: 13px; font-weight: 500; margin-bottom: 8px;}
+  .illus-brief-row .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* iApreneur-only: payout illus */
+  .illus-payout {
+    text-align: center;
+    padding: 16px 0;
+  }
+  .illus-payout-amt {
+    font-size: 36px;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .illus-payout-sub { font-size: 12px; color: var(--muted); font-family: var(--font-mono); margin-bottom: 20px; }
+  .illus-payout-rows {
+    display: grid;
+    gap: 8px;
+    text-align: left;
+  }
+  .illus-payout-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--paper-2);
+    border-radius: var(--r-md);
+    font-size: 12px;
+  }
+  .illus-payout-row .label { color: var(--muted); }
+  .illus-payout-row .val { font-family: var(--font-mono); font-weight: 500; }
+
+  /* Comparison table */
+  .compare {
+    padding: 100px 0;
+    background: var(--paper-2);
+  }
+  .compare-grid {
+    background: white;
+    border-radius: var(--r-xl);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .compare-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    align-items: center;
+  }
+  .compare-row:not(.head) {
+    border-top: 1px solid var(--line);
+  }
+  .compare-row > div {
+    padding: 24px 28px;
+  }
+  .compare-row > div:not(:first-child) {
+    text-align: center;
+    border-left: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .compare-row.head > div {
+    padding: 28px;
+    font-size: 13px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .compare-row.head > div:nth-child(2) {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .compare-feat { font-size: 15px; font-weight: 500; }
+  .compare-row .yes { color: var(--accent); font-weight: 500; }
+  .compare-row .yes-strong { color: var(--paper); background: var(--ink); }
+  .compare-row .no { color: var(--muted-2); }
+
+  /* FAQ */
+  .faq {
+    padding: 100px 0;
+  }
+  .faq-list {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+  .faq-item {
+    border-bottom: 1px solid var(--line);
+    padding: 28px 0;
+  }
+  .faq-q {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+  .faq-q svg {
+    color: var(--muted);
+    transition: transform 0.2s;
+  }
+  .faq-item.open .faq-q svg { transform: rotate(45deg); }
+  .faq-a {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 720px;
+    margin-top: 16px;
+    display: none;
+  }
+  .faq-item.open .faq-a { display: block; }
+
+  /* Final CTA */
+  .final-cta {
+    padding: 100px 32px;
+    text-align: center;
+  }
+  .final-cta-inner {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--r-xl);
+    padding: 80px 40px;
+    position: relative;
+    overflow: hidden;
+    max-width: 1216px;
+    margin: 0 auto;
+  }
+  .final-cta-glow {
+    position: absolute;
+    width: 800px;
+    height: 600px;
+    background: radial-gradient(ellipse, rgba(91,91,247,0.4), transparent 60%);
+    filter: blur(80px);
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .final-cta-inner h2 {
+    position: relative;
+    font-size: 60px;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    font-weight: 500;
+    margin: 0 0 20px;
+  }
+  .final-cta-inner p {
+    position: relative;
+    color: rgba(250,250,247,0.7);
+    font-size: 18px;
+    margin: 0 0 36px;
+  }
+  .final-cta-inner .ctas {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+  .btn-paper { background: var(--paper); color: var(--ink); }
+  .btn-paper:hover { background: white; }
+  .btn-acc { background: var(--accent); color: white; }
+  .btn-acc:hover { background: #4A4AE5; }
+
+  .track.iap-mode .step-illus {
+    border-color: var(--line);
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><span>iA</span></span>
+      <span>iAplace<span class="brand-dot">.</span></span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" href="browse-experts.html">Experts</a>
+      <a class="nav-link" href="browse-missions.html">Missions</a>
+      <a class="nav-link active" href="how-it-works.html">Comment ça marche</a>
+      <a class="nav-link collapse-md" href="#">Académie</a>
+      <a class="nav-link collapse-md" href="#">Tarifs</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="role-toggle">
+      <button class="active">Je suis une entreprise</button>
+      <button>Je suis iApreneur</button>
+    </div>
+    <div class="nav-cta">
+      <a class="btn btn-text" href="#">Se connecter</a>
+      <a class="btn btn-primary" href="#">Commencer</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hiw-hero">
+  <div class="hiw-hero-glow"></div>
+  <div class="container">
+    <div class="eyebrow" style="justify-content:center">COMMENT ÇA MARCHE</div>
+    <h1>La même confiance,<br>des deux côtés du brief.</h1>
+    <p>iAplace gère la mise en relation, les contrats, les paiements et la résolution des litiges — pour que les entreprises et les iApreneurs se concentrent sur le travail.</p>
+
+    <div class="audience-tabs">
+      <button class="active"><span class="aud-dot"></span> Pour les entreprises</button>
+      <button><span class="aud-dot iap"></span> Pour les iApreneurs</button>
+    </div>
+  </div>
+</section>
+
+<!-- COMPANY TRACK -->
+<section class="track">
+  <div class="container">
+    <div class="track-label">PARCOURS ENTREPRISE · 03 ÉTAPES</div>
+    <h2 class="track-title">Trouvez, briefez et payez des spécialistes IA<br>sans la loterie des talents.</h2>
+    <p class="track-sub">Pas de course au moins-disant, pas de ghosting après l'acompte. Chaque interaction est encadrée par le référentiel qualité de l'Académie.</p>
+
+    <div class="steps">
+
+      <!-- STEP 1 -->
+      <div class="step">
+        <div class="step-number"><span>ÉTAPE</span>01</div>
+        <div>
+          <h3 class="step-title">Briefez votre mission, ou sélectionnez directement.</h3>
+          <p class="step-desc">Décrivez le problème IA à résoudre, indiquez les contraintes (secteur, stack, délai, budget) et nous le routons aux bons iApreneurs. Ou sautez le brief et constituez votre shortlist directement depuis l'annuaire.</p>
+          <ul class="step-bullets">
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> Utilisez le brief structuré, ou collez un cahier des charges libre.</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> Invitez optionnellement 3 experts précis par identifiant.</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> Restez anonyme jusqu'à votre décision d'engager.</li>
+          </ul>
+        </div>
+        <div class="step-illus">
+          <div class="illus-brief">
+            <div class="field">
+              <label>TITRE DE LA MISSION</label>
+              <div class="value">Pipeline RAG de tri de sinistres</div>
+            </div>
+            <div class="field">
+              <label>SECTEUR &amp; STACK</label>
+              <div class="illus-tags">
+                <span class="pill" style="background:#FCE7F3;color:#BE185D;border-color:transparent">Santé</span>
+                <span class="pill pill-accent">RAG</span>
+                <span class="pill">LangChain</span>
+                <span class="pill">+2</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>BUDGET</label>
+              <div class="value">38 000 € — 52 000 € · Forfait · 6–8 semaines</div>
+            </div>
+            <div class="field">
+              <label>DESCRIPTION</label>
+              <div class="value" style="height:auto;min-height:64px;padding:12px 14px;align-items:flex-start;line-height:1.55">Pipeline ingérant 2,4M de sinistres historiques avec rédaction PHI. Couche RAG avec harnais d'évaluation couvrant 18 catégories de sinistres…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step">
+        <div class="step-number"><span>ÉTAPE</span>02</div>
+        <div>
+          <h3 class="step-title">Recevez des propositions qualifiées sous 24h.</h3>
+          <p class="step-desc">Les iApreneurs certifiés répondent avec un plan cadré — pas juste un tarif. Chaque proposition inclut livrables, jalons et un mode d'engagement recommandé (horaire, forfait ou hybride).</p>
+          <ul class="step-bullets">
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> Comparaison des propositions côte à côte.</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> Appels intro 30 min gratuits avec chaque expert shortlisté.</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> Négociez périmètre &amp; prix dans le fil, par écrit.</li>
+          </ul>
+        </div>
+        <div class="step-illus">
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;font-family:var(--font-mono);margin-bottom:14px">— 9 PROPOSITIONS POUR VOTRE BRIEF</div>
+          <div class="illus-proposals">
+            <div class="illus-prop match">
+              <div class="avatar avatar-32 a-2">EC</div>
+              <div>
+                <div class="illus-prop-name">Elena Costa</div>
+                <div class="illus-prop-meta">Architecte RAG · 96% de match</div>
+              </div>
+              <div class="illus-prop-bid">€42,500<span>FORFAIT · 9S</span></div>
+            </div>
+            <div class="illus-prop">
+              <div class="avatar avatar-32 a-3">SP</div>
+              <div>
+                <div class="illus-prop-name">Sara Petrova</div>
+                <div class="illus-prop-meta">Vision par ordinateur · 84% de match</div>
+              </div>
+              <div class="illus-prop-bid">€48,000<span>FORFAIT · 7S</span></div>
+            </div>
+            <div class="illus-prop">
+              <div class="avatar avatar-32 a-5">MR</div>
+              <div>
+                <div class="illus-prop-name">Mateo Reyes</div>
+                <div class="illus-prop-meta">Workflows agentiques · 79% de match</div>
+              </div>
+              <div class="illus-prop-bid">€36,000<span>FORFAIT · 10S</span></div>
+            </div>
+            <div class="illus-prop">
+              <div class="avatar avatar-32 a-7">AO</div>
+              <div>
+                <div class="illus-prop-name">Aïcha Ouattara</div>
+                <div class="illus-prop-meta">IA juridique · 71% de match</div>
+              </div>
+              <div class="illus-prop-bid">€44,000<span>HORAIRE · 8S</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step">
+        <div class="step-number"><span>ÉTAPE</span>03</div>
+        <div>
+          <h3 class="step-title">Travaillez sereinement avec un séquestre par jalons.</h3>
+          <p class="step-desc">Une fois votre expert choisi, les fonds sont placés sous séquestre et libérés au fil des jalons que vous validez. En cas de problème, l'Académie arbitre sous 5 jours ouvrés.</p>
+          <ul class="step-bullets">
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> Séquestre avec libération progressive — jamais de paiement complet d'avance.</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> NDA &amp; cession de PI intégrés, prêt pour le RGPD.</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> Garantie satisfait ou remboursé sous 7 jours si ce n'est pas le bon match.</li>
+          </ul>
+        </div>
+        <div class="step-illus">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span style="font-size:13px;font-weight:500">Sirius Santé · mission de 9 semaines</span>
+            <span class="pill pill-signal"><span class="dot"></span> Dans les temps</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);font-family:var(--font-mono);margin-bottom:10px">42 500 € SOUS SÉQUESTRE</div>
+          <div class="illus-milestones">
+            <div class="illus-ms done">
+              <span class="illus-ms-dot"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>
+              <div>
+                <div class="illus-ms-name">Lancement &amp; audit des données</div>
+                <div class="illus-ms-sub">LIBÉRÉ · SEMAINE 1</div>
+              </div>
+              <span class="illus-ms-amount">€8,500</span>
+            </div>
+            <div class="illus-ms done">
+              <span class="illus-ms-dot"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>
+              <div>
+                <div class="illus-ms-name">Prototype RAG sur 100k sinistres</div>
+                <div class="illus-ms-sub">LIBÉRÉ · SEMAINE 3</div>
+              </div>
+              <span class="illus-ms-amount">€12,000</span>
+            </div>
+            <div class="illus-ms active">
+              <span class="illus-ms-dot"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="4" fill="currentColor"/></svg></span>
+              <div>
+                <div class="illus-ms-name">Pipeline complet + harnais d'éval</div>
+                <div class="illus-ms-sub">EN REVUE · SEMAINE 6</div>
+              </div>
+              <span class="illus-ms-amount">€14,000</span>
+            </div>
+            <div class="illus-ms">
+              <span class="illus-ms-dot"></span>
+              <div>
+                <div class="illus-ms-name">Transfert &amp; documentation</div>
+                <div class="illus-ms-sub">À VENIR · SEMAINE 9</div>
+              </div>
+              <span class="illus-ms-amount">€8,000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- IAPRENEUR TRACK -->
+<section class="track iap-mode" style="background: var(--paper-2); border-radius: var(--r-xl); margin: 0 32px;">
+  <div class="container">
+    <div class="track-label">PARCOURS IAPRENEUR · 03 ÉTAPES</div>
+    <h2 class="track-title">Soyez rémunéré pour<br>ce que l'Académie vous a appris.</h2>
+    <p class="track-sub">Construisez votre réputation aux côtés de pairs certifiés, travaillez sur des briefs alignés à votre spécialité, et soyez payé à temps, à chaque fois.</p>
+
+    <div class="steps">
+
+      <!-- STEP 1 -->
+      <div class="step">
+        <div class="step-number"><span>ÉTAPE</span>01</div>
+        <div>
+          <h3 class="step-title">Listez vos services dès la diplomation.</h3>
+          <p class="step-desc">Une fois la certification de 14 semaines de l'Académie validée, votre profil est pré-rempli automatiquement (spécialité, références mentors, projet de fin de cursus). Ajoutez votre tarif, votre calendrier et vous êtes en ligne.</p>
+          <ul class="step-bullets">
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> Profil gratuit · aucun frais d'inscription, jamais.</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> Tarifs horaires + forfaits définis indépendamment.</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> Boostez votre classement avec une re-certif trimestrielle.</li>
+          </ul>
+        </div>
+        <div class="step-illus">
+          <div style="display:flex;gap:16px;align-items:center;margin-bottom:20px">
+            <div class="avatar avatar-56 a-2">EC<div class="avatar-status"></div></div>
+            <div>
+              <div style="font-weight:600;font-size:15px">Elena Costa</div>
+              <div style="font-size:12px;color:var(--muted)">Architecte RAG · Santé</div>
+              <div class="cert-badge" style="margin-top:6px">
+                <span class="cert-badge-mark"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>
+                Cohort 04
+              </div>
+            </div>
+          </div>
+          <div class="illus-brief">
+            <div class="field">
+              <label>TAUX HORAIRE</label>
+              <div class="value" style="font-family:var(--font-mono);font-weight:500">€85 / heure</div>
+            </div>
+            <div class="field">
+              <label>DISPONIBILITÉ HEBDO</label>
+              <div class="value">~30 heures · lun.–jeu.</div>
+            </div>
+            <div class="field">
+              <label>FORFAITS PROPOSÉS</label>
+              <div style="display:grid;gap:6px">
+                <div class="value" style="height:32px;font-size:12px">Audit RAG d'une semaine · 6 500 €</div>
+                <div class="value" style="height:32px;font-size:12px">MVP RAG · à partir de 18 000 €</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step">
+        <div class="step-number"><span>ÉTAPE</span>02</div>
+        <div>
+          <h3 class="step-title">Recevez des briefs ciblés — fini la prospection.</h3>
+          <p class="step-desc">Notre moteur de matching route les nouveaux briefs vers les spécialistes dont les missions passées correspondent. Vous voyez pourquoi vous matchez, ce qui est dans le périmètre et l'enjeu. Vous passez ou vous proposez.</p>
+          <ul class="step-bullets">
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> Score de match avec justification transparente.</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> Passez les briefs qui ne collent pas — sans pénalité.</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> Appels entrants optionnels avec l'entreprise.</li>
+          </ul>
+        </div>
+        <div class="step-illus">
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;font-family:var(--font-mono);margin-bottom:14px">— 4 NOUVEAUX BRIEFS CETTE SEMAINE</div>
+          <div class="illus-briefs">
+            <div class="illus-brief-row" style="border-color:var(--ink)">
+              <div style="display:flex;justify-content:space-between;align-items:baseline">
+                <div class="name">SIRIUS MUTUELLE SANTÉ · NOUV.</div>
+                <div style="font-size:12px;color:var(--accent);font-weight:500;font-family:var(--font-mono)">96% MATCH</div>
+              </div>
+              <div class="title">Pipeline RAG IA de tri de sinistres</div>
+              <div class="tags">
+                <span class="pill" style="background:#FCE7F3;color:#BE185D;border-color:transparent">Santé</span>
+                <span class="pill pill-accent">RAG</span>
+                <span class="pill">€38–52k</span>
+              </div>
+            </div>
+            <div class="illus-brief-row">
+              <div style="display:flex;justify-content:space-between;align-items:baseline">
+                <div class="name">CLINIQUES HALCYON</div>
+                <div style="font-size:12px;color:var(--accent);font-weight:500;font-family:var(--font-mono)">88% MATCH</div>
+              </div>
+              <div class="title">Recherche sémantique dans les dossiers cliniques</div>
+              <div class="tags">
+                <span class="pill" style="background:#FCE7F3;color:#BE185D;border-color:transparent">Santé</span>
+                <span class="pill">€20–30k</span>
+              </div>
+            </div>
+            <div class="illus-brief-row">
+              <div style="display:flex;justify-content:space-between;align-items:baseline">
+                <div class="name">BANQUE MERCATO</div>
+                <div style="font-size:12px;color:var(--muted);font-family:var(--font-mono)">62% MATCH</div>
+              </div>
+              <div class="title">Acculturation IA pour 60 collaborateurs</div>
+              <div class="tags">
+                <span class="pill" style="background:#DBEAFE;color:#1D4ED8;border-color:transparent">Finance</span>
+                <span class="pill">€12k</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step">
+        <div class="step-number"><span>ÉTAPE</span>03</div>
+        <div>
+          <h3 class="step-title">Livrez, soyez payé, montez en grade.</h3>
+          <p class="step-desc">Les fonds sont placés sous séquestre dès le départ. Au fil des jalons validés, vous êtes payé sous 3 jours ouvrés. iAplace prélève une commission unique de 8% — sans frais cachés, sans paliers, sans « packs pro ».</p>
+          <ul class="step-bullets">
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> Commission unique de 8% · versement sous 3 jours ouvrés.</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> Formation continue gratuite avec l'Académie.</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> Devenez Mentor après 5 missions réussies.</li>
+          </ul>
+        </div>
+        <div class="step-illus">
+          <div class="illus-payout">
+            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;font-family:var(--font-mono);margin-bottom:6px">JALON 03 LIBÉRÉ</div>
+            <div class="illus-payout-amt">+ €12,880</div>
+            <div class="illus-payout-sub">VERSÉ À ELENA · 2 JOURS</div>
+          </div>
+          <div class="illus-payout-rows">
+            <div class="illus-payout-row">
+              <span class="label">Montant du jalon</span>
+              <span class="val">€14,000.00</span>
+            </div>
+            <div class="illus-payout-row">
+              <span class="label">Commission iAplace (8%)</span>
+              <span class="val">– €1,120.00</span>
+            </div>
+            <div class="illus-payout-row" style="background:var(--ink);color:var(--paper)">
+              <span class="label" style="color:rgba(250,250,247,0.7)">Versement net</span>
+              <span class="val">€12,880.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section class="compare">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">POURQUOI IAPLACE</div>
+        <h2>Pas un énième bazar freelance.</h2>
+      </div>
+      <p>La différence se voit là où le travail se bloque vraiment : cadrage, confiance et litiges.</p>
+    </div>
+
+    <div class="compare-grid">
+      <div class="compare-row head">
+        <div></div>
+        <div>iAplace</div>
+        <div>Plateformes freelance génériques</div>
+        <div>Cabinets &amp; agences</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-feat">Spécialistes certifiés par l'Académie uniquement</div>
+        <div class="yes-strong" style="background:var(--ink);color:var(--paper)">Oui — re-certif trimestrielle</div>
+        <div class="no">Non</div>
+        <div class="no">Partiel</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-feat">Délai moyen pour une proposition qualifiée</div>
+        <div class="yes-strong" style="background:var(--ink);color:var(--paper)">18 heures</div>
+        <div class="no">2–5 jours</div>
+        <div class="no">2–4 semaines</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-feat">Séquestre par jalons</div>
+        <div class="yes-strong" style="background:var(--ink);color:var(--paper)">Intégré</div>
+        <div class="yes">En option</div>
+        <div class="no">Non</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-feat">Commission plateforme pour l'iApreneur</div>
+        <div class="yes-strong" style="background:var(--ink);color:var(--paper)">8% fixe</div>
+        <div class="no">5 – 20%</div>
+        <div class="no">Marge sur marge</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-feat">Résolution de litige</div>
+        <div class="yes-strong" style="background:var(--ink);color:var(--paper)">Médiation Académie · 5 jours</div>
+        <div class="no">En libre-service</div>
+        <div class="no">Escalade juridique</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-feat">Satisfait ou remboursé</div>
+        <div class="yes-strong" style="background:var(--ink);color:var(--paper)">7 jours</div>
+        <div class="no">Non</div>
+        <div class="no">Non</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">FAQ</div>
+        <h2>Questions fréquentes.</h2>
+      </div>
+      <p>Vous ne trouvez pas votre réponse ? Contactez notre équipe — moins d'une heure en moyenne.</p>
+    </div>
+
+    <div class="faq-list">
+      <div class="faq-item open">
+        <div class="faq-q">
+          Que veut vraiment dire « certifié par l'Académie » ?
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <p class="faq-a">Chaque iApreneur de la plateforme a complété le programme de certification de 14 semaines de l'Académie : 240 heures d'étude encadrée, trois projets de fin de cursus et une revue de jury par des praticiens seniors. La certification est re-validée chaque trimestre. Nous publions l'ID de certif. et la promo de chaque expert sur son profil pour que vous puissiez vérifier en toute autonomie.</p>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">
+          Comment fonctionne la tarification pour les entreprises ?
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <p class="faq-a">Parcourir les experts, publier des briefs et recevoir des propositions est toujours gratuit. Vous ne payez qu'au moment d'engager — le tarif de l'iApreneur plus une commission acheteur de 5% sur la valeur du contrat. Pas d'abonnement, pas de minimum.</p>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">
+          Que se passe-t-il si la mission tourne mal ?
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <p class="faq-a">Vous pouvez demander une médiation à tout moment. Un praticien senior de l'Académie examine le contrat, les livrables et les échanges, et propose une résolution sous 5 jours ouvrés. Dans les 7 premiers jours de toute mission, vous pouvez aussi annuler avec remboursement intégral.</p>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">
+          Puis-je recruter un iApreneur en CDI ?
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <p class="faq-a">Oui. Après 90 jours d'engagement via la plateforme, vous pouvez convertir tout iApreneur en CDI sans frais de placement. Nous voulons juste qu'ils travaillent là où ils sont à leur place.</p>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">
+          Je ne suis pas diplômé de l'Académie. Puis-je rejoindre comme iApreneur ?
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <p class="faq-a">Nous avons un parcours « praticien expérimenté » pour les spécialistes IA seniors. Il faut 3+ années d'IA en production et une revue de portfolio. Si accepté, vous sautez le programme de 14 semaines mais réalisez quand même le projet de fin de cursus et la revue de jury.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <div class="final-cta-inner">
+    <div class="final-cta-glow"></div>
+    <h2>Démarrez une mission cette semaine.</h2>
+    <p>Parcourez les experts gratuitement. Payez uniquement quand vous engagez.</p>
+    <div class="ctas">
+      <a class="btn btn-paper btn-lg" href="browse-experts.html">Find an expert</a>
+      <a class="btn btn-acc btn-lg" href="#">Proposer mes services</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><span>iA</span></span>
+        <span>iAplace<span class="brand-dot">.</span></span>
+      </a>
+      <p style="font-size:14px;color:var(--muted);max-width:280px;line-height:1.55;margin-top:16px">La marketplace des spécialistes IA validés par l'Académie.</p>
+    </div>
+    <div>
+      <h5>Marketplace</h5>
+      <ul>
+        <li><a href="browse-experts.html">Parcourir les experts</a></li>
+        <li><a href="browse-missions.html">Parcourir les missions</a></li>
+        <li><a href="how-it-works.html">Comment ça marche</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Académie</h5>
+      <ul>
+        <li><a href="#">Programme</a></li>
+        <li><a href="#">Certification</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Société</h5>
+      <ul>
+        <li><a href="#">À propos</a></li>
+        <li><a href="#">Confiance &amp; sécurité</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2026 iAplace SAS</div>
+    <div>v2.4 · statut : tous systèmes opérationnels</div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.role-toggle button, .audience-tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+  document.querySelectorAll('.faq-item').forEach(item => {
+    item.querySelector('.faq-q').addEventListener('click', () => {
+      item.classList.toggle('open');
+    });
+  });
+</script>
+
+</body>
+</html>

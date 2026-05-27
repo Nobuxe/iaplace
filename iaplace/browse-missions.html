@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Parcourir les missions · iAplace</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .page-head {
+    padding: 48px 0 32px;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    overflow: hidden;
+  }
+  .page-head-bg {
+    position: absolute;
+    top: -100px;
+    right: -100px;
+    width: 500px;
+    height: 300px;
+    background: radial-gradient(ellipse, rgba(15,224,182,0.15), transparent 60%);
+    filter: blur(60px);
+    pointer-events: none;
+  }
+  .breadcrumb {
+    display: flex; gap: 8px; align-items: center;
+    font-size: 13px; color: var(--muted); font-family: var(--font-mono);
+    margin-bottom: 24px;
+  }
+  .breadcrumb a:hover { color: var(--ink); }
+
+  .page-head h1 {
+    font-size: 48px;
+    letter-spacing: -0.035em;
+    font-weight: 500;
+    line-height: 1;
+    margin: 0 0 12px;
+  }
+  .page-head .sub { color: var(--muted); font-size: 16px; max-width: 600px; line-height: 1.5; }
+
+  .meta-row {
+    display: flex;
+    gap: 24px;
+    margin-top: 24px;
+    align-items: center;
+  }
+  .meta-stat {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 13px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+  .meta-stat b {
+    color: var(--ink);
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .meta-stat:not(:first-child)::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    background: var(--line-strong);
+    border-radius: 50%;
+    margin-right: 16px;
+  }
+
+  /* Tabs row */
+  .tab-row {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    margin-top: 32px;
+  }
+  .tab-row button {
+    padding: 12px 16px;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tab-row button.active { color: var(--ink); border-bottom-color: var(--ink); }
+  .tab-row .count { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+  .tab-spacer { flex: 1; }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin: 32px 0 24px;
+  }
+  .toolbar .input { flex: 1; height: 44px; }
+  .filter-btn {
+    height: 44px;
+    padding: 0 16px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .filter-btn .badge {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--r-pill);
+    font-size: 11px;
+    padding: 1px 7px;
+    font-family: var(--font-mono);
+  }
+  .view-toggle {
+    display: inline-flex;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    padding: 3px;
+  }
+  .view-toggle button {
+    border: none;
+    background: transparent;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-pill);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .view-toggle button.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /* Mission cards */
+  .mission-list {
+    display: grid;
+    gap: 12px;
+    padding-bottom: 80px;
+  }
+  .mission-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 24px 28px;
+    display: grid;
+    grid-template-columns: 56px 1fr 280px;
+    gap: 24px;
+    align-items: flex-start;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+    cursor: pointer;
+  }
+  .mission-card:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-card);
+    transform: translateY(-2px);
+  }
+  .mission-card.featured {
+    border-color: var(--ink);
+    background: linear-gradient(135deg, rgba(91,91,247,0.02), transparent 40%);
+  }
+
+  .mc-co {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    font-weight: 600;
+    font-size: 22px;
+    color: var(--ink);
+  }
+  .mc-body { min-width: 0; }
+  .mc-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .mc-meta .new {
+    background: var(--signal-soft);
+    color: #047857;
+    padding: 2px 8px;
+    border-radius: var(--r-pill);
+    font-weight: 500;
+  }
+  .mc-meta .urgent {
+    background: #FEE2E2;
+    color: #B91C1C;
+    padding: 2px 8px;
+    border-radius: var(--r-pill);
+    font-weight: 500;
+  }
+  .mc-title {
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    margin: 0 0 8px;
+    color: var(--ink);
+  }
+  .mc-co-name {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .mc-co-name b { color: var(--ink); font-weight: 500; }
+  .mc-desc {
+    font-size: 14px;
+    color: var(--ink-3);
+    line-height: 1.5;
+    margin: 0 0 16px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .mc-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* RIGHT side of mission card */
+  .mc-right {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-end;
+    text-align: right;
+  }
+  .mc-budget {
+    text-align: right;
+  }
+  .mc-budget-num {
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .mc-budget-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    margin-top: 2px;
+  }
+  .mc-stats {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+  .mc-stats span b {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .mc-cta {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  /* Featured callout */
+  .feature-banner {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--r-xl);
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .feature-banner-glow {
+    position: absolute;
+    width: 400px;
+    height: 200px;
+    background: radial-gradient(ellipse, rgba(15,224,182,0.4), transparent 60%);
+    filter: blur(60px);
+    right: -50px;
+    top: -50px;
+    pointer-events: none;
+  }
+  .feature-banner-icon {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.1);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    color: var(--signal);
+  }
+  .feature-banner-text {
+    position: relative;
+    flex: 1;
+  }
+  .feature-banner-text strong { font-size: 16px; font-weight: 500; }
+  .feature-banner-text p { margin: 4px 0 0; font-size: 13px; color: rgba(250,250,247,0.65); }
+  .feature-banner .btn { position: relative; }
+
+  /* Loading more */
+  .load-more {
+    text-align: center;
+    margin-top: 32px;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><span>iA</span></span>
+      <span>iAplace<span class="brand-dot">.</span></span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" href="browse-experts.html">Experts</a>
+      <a class="nav-link active" href="browse-missions.html">Missions</a>
+      <a class="nav-link" href="how-it-works.html">Comment ça marche</a>
+      <a class="nav-link collapse-md" href="#">Académie</a>
+      <a class="nav-link collapse-md" href="#">Tarifs</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="role-toggle">
+      <button>Je suis une entreprise</button>
+      <button class="active">Je suis iApreneur</button>
+    </div>
+    <div class="nav-cta">
+      <a class="btn btn-text" href="#">Se connecter</a>
+      <a class="btn btn-primary" href="#">Commencer</a>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE HEAD -->
+<header class="page-head">
+  <div class="page-head-bg"></div>
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Accueil</a>
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      <span style="color: var(--ink)">Parcourir les missions</span>
+    </div>
+    <h1>Missions IA ouvertes</h1>
+    <p class="sub">Briefs publiés par des entreprises en quête de spécialistes certifiés. Passez, proposez ou sauvegardez. Chaque brief inclut le périmètre, le budget et le délai d'emblée.</p>
+
+    <div class="meta-row">
+      <div class="meta-stat"><b>184</b> missions ouvertes</div>
+      <div class="meta-stat"><b>2,8 M€</b> en périmètres actifs</div>
+      <div class="meta-stat"><b>42</b> publiées cette semaine</div>
+      <div class="meta-stat"><b>96%</b> taux de match</div>
+    </div>
+
+    <div class="tab-row">
+      <button class="active">Tous les briefs <span class="count">184</span></button>
+      <button>Meilleurs matchs <span class="count">28</span></button>
+      <button>Sauvegardés <span class="count">7</span></button>
+      <button>Propositions envoyées <span class="count">3</span></button>
+      <div class="tab-spacer"></div>
+      <button style="margin-bottom:0;border-bottom:none">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="10"/></svg>
+        Alerte briefs : ON
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- CONTENT -->
+<div class="container" style="padding-top: 24px">
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="input">
+      <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input placeholder="Recherche par entreprise, secteur, stack — ex. « RAG santé »" />
+    </div>
+    <button class="filter-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+      Filtres <span class="badge">3</span>
+    </button>
+    <button class="filter-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+      Tri : Plus récent
+    </button>
+    <div class="view-toggle">
+      <button class="active" title="List view">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </button>
+      <button title="Grid view">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Featured banner -->
+  <div class="feature-banner">
+    <div class="feature-banner-glow"></div>
+    <div class="feature-banner-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    </div>
+    <div class="feature-banner-text">
+      <strong>28 briefs correspondent à votre spécialité cette semaine</strong>
+      <p>Basé sur Santé · RAG &amp; recherche · 60–120 €/h. Score moyen de match : 87%.</p>
+    </div>
+    <a class="btn btn-paper" href="#">
+      Voir les matchs
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+
+  <!-- MISSION LIST -->
+  <div class="mission-list">
+
+    <!-- MISSION 1 - Featured -->
+    <a class="mission-card featured" href="#">
+      <div class="mc-co" style="background:#FCE7F3;color:#BE185D">N</div>
+      <div class="mc-body">
+        <div class="mc-meta">
+          <span class="new">Nouveau · il y a 4h</span>
+          <span class="urgent">⏱ Clôture dans 3 jours</span>
+          <span>·</span>
+          <span style="color:var(--accent)">96% de match pour vous</span>
+        </div>
+        <h3 class="mc-title">Construire un pipeline IA de tri de sinistres pour une mutuelle régionale</h3>
+        <p class="mc-co-name"><b>Northwave Assurance</b> · Lisbonne, PT · 50–200 employés</p>
+        <p class="mc-desc">Recherche un architecte RAG expérimenté pour concevoir et déployer un pipeline de tri ingérant ~2M de sinistres historiques. Doit inclure rédaction PHI, harnais d'éval personnalisé et intégration à notre instance Salesforce existante. Pilote déjà approuvé par la direction.</p>
+        <div class="mc-tags">
+          <span class="pill" style="background:#FCE7F3;color:#BE185D;border-color:transparent">Santé</span>
+          <span class="pill pill-accent">RAG &amp; search</span>
+          <span class="pill">HIPAA</span>
+          <span class="pill">LangChain</span>
+          <span class="pill">Salesforce</span>
+        </div>
+      </div>
+      <div class="mc-right">
+        <div class="mc-budget">
+          <div class="mc-budget-num">38–52 k€</div>
+          <div class="mc-budget-label">FORFAIT · 6–8 SEMAINES</div>
+        </div>
+        <div class="mc-stats">
+          <span><b>14</b> propositions</span>
+          <span><b>21</b> shortlistés</span>
+        </div>
+        <div class="mc-cta">
+          <button class="btn btn-ghost btn-sm">Sauver</button>
+          <button class="btn btn-primary btn-sm">Envoyer proposition</button>
+        </div>
+      </div>
+    </a>
+
+    <!-- MISSION 2 -->
+    <a class="mission-card" href="#">
+      <div class="mc-co" style="background:#E0E7FF;color:#4338CA">H</div>
+      <div class="mc-body">
+        <div class="mc-meta">
+          <span class="new">Nouveau · il y a 1j</span>
+          <span style="color:var(--accent)">82% match</span>
+        </div>
+        <h3 class="mc-title">Assistant de recherche juridique RAG pour équipe contentieux</h3>
+        <p class="mc-co-name"><b>Cabinet Halcyon &amp; Vert</b> · Bruxelles, BE · 200–500 employés</p>
+        <p class="mc-desc">Cabinet de taille moyenne souhaite un assistant de recherche interne sur 40 ans d'archives jurisprudentielles. Multi-juridictionnel (BE, FR, NL), citations de sources sur chaque réponse. Budget extensible pour le bon profil.</p>
+        <div class="mc-tags">
+          <span class="pill" style="background:#E0E7FF;color:#4338CA;border-color:transparent">Juridique</span>
+          <span class="pill pill-accent">RAG &amp; search</span>
+          <span class="pill">Claude</span>
+          <span class="pill">Multilingue</span>
+        </div>
+      </div>
+      <div class="mc-right">
+        <div class="mc-budget">
+          <div class="mc-budget-num">18–24 k€</div>
+          <div class="mc-budget-label">FORFAIT · 4 SEMAINES</div>
+        </div>
+        <div class="mc-stats">
+          <span><b>9</b> propositions</span>
+          <span>Clôture 5j</span>
+        </div>
+        <div class="mc-cta">
+          <button class="btn btn-ghost btn-sm">Sauver</button>
+          <button class="btn btn-primary btn-sm">Envoyer proposition</button>
+        </div>
+      </div>
+    </a>
+
+    <!-- MISSION 3 -->
+    <a class="mission-card" href="#">
+      <div class="mc-co" style="background:#FEF3C7;color:#B45309">C</div>
+      <div class="mc-body">
+        <div class="mc-meta">
+          <span>il y a 2j</span>
+          <span class="urgent">⏱ Clôture dans 1 jour</span>
+        </div>
+        <h3 class="mc-title">Modèle de prévision de demande pour 38 supermarchés</h3>
+        <p class="mc-co-name"><b>Cumulus Distribution</b> · Lyon, FR · 500–1000 employés</p>
+        <p class="mc-desc">Remplacer un modèle de prévision Excel à bout de souffle. Recherche un spécialiste ML à l'aise avec des données POS désordonnées et la modélisation d'uplift saisonnier et promotionnel. Régie horaire préférée pour pouvoir prolonger si ça fonctionne.</p>
+        <div class="mc-tags">
+          <span class="pill" style="background:#FEF3C7;color:#B45309;border-color:transparent">Retail</span>
+          <span class="pill">Prévisions</span>
+          <span class="pill">Python</span>
+          <span class="pill">Prophet</span>
+        </div>
+      </div>
+      <div class="mc-right">
+        <div class="mc-budget">
+          <div class="mc-budget-num">€60 — €95<span style="font-size:12px;color:var(--muted)">/hr</span></div>
+          <div class="mc-budget-label">HORAIRE · ~12 SEMAINES</div>
+        </div>
+        <div class="mc-stats">
+          <span><b>21</b> propositions</span>
+          <span>Clôture 1j</span>
+        </div>
+        <div class="mc-cta">
+          <button class="btn btn-ghost btn-sm">Sauver</button>
+          <button class="btn btn-primary btn-sm">Envoyer proposition</button>
+        </div>
+      </div>
+    </a>
+
+    <!-- MISSION 4 -->
+    <a class="mission-card" href="#">
+      <div class="mc-co" style="background:#DBEAFE;color:#1D4ED8">M</div>
+      <div class="mc-body">
+        <div class="mc-meta">
+          <span>il y a 3j</span>
+          <span style="color:var(--accent)">71% match</span>
+        </div>
+        <h3 class="mc-title">Programme interne d'acculturation IA — 4 ateliers, 60 collaborateurs</h3>
+        <p class="mc-co-name"><b>Banque Mercato</b> · Milan, IT · 1000+ employés</p>
+        <p class="mc-desc">Banque de taille intermédiaire déployant une formation IA interne sur les équipes produit, ops et risque. Recherche quelqu'un capable d'animer des ateliers (pas des cours magistraux) et de produire des playbooks à emporter. Animation en italien ou anglais.</p>
+        <div class="mc-tags">
+          <span class="pill" style="background:#DBEAFE;color:#1D4ED8;border-color:transparent">Finance</span>
+          <span class="pill">Formation</span>
+          <span class="pill">Ateliers</span>
+          <span class="pill">Prompt eng.</span>
+        </div>
+      </div>
+      <div class="mc-right">
+        <div class="mc-budget">
+          <div class="mc-budget-num">12 000 €</div>
+          <div class="mc-budget-label">FORFAIT · 5 SEMAINES</div>
+        </div>
+        <div class="mc-stats">
+          <span><b>7</b> propositions</span>
+          <span>Clôture 8j</span>
+        </div>
+        <div class="mc-cta">
+          <button class="btn btn-ghost btn-sm">Sauver</button>
+          <button class="btn btn-primary btn-sm">Envoyer proposition</button>
+        </div>
+      </div>
+    </a>
+
+    <!-- MISSION 5 -->
+    <a class="mission-card" href="#">
+      <div class="mc-co" style="background:#F3E8FF;color:#7C3AED">T</div>
+      <div class="mc-body">
+        <div class="mc-meta">
+          <span>il y a 3j</span>
+          <span style="color:var(--accent)">88% match</span>
+        </div>
+        <h3 class="mc-title">Agent d'optimisation last-mile pour un coursier same-day</h3>
+        <p class="mc-co-name"><b>Tangent Logistique</b> · Amsterdam, NL · 200–500 employés</p>
+        <p class="mc-desc">Construire un agent qui ingère en temps réel positions des coursiers, contraintes de colis et données trafic et qui re-optimise les tournées par fenêtres de 5 minutes. Backend OR-tools existant ; il nous faut la couche d'orchestration IA. Forte préférence pour un profil ayant déjà livré sous charge.</p>
+        <div class="mc-tags">
+          <span class="pill" style="background:#F3E8FF;color:#7C3AED;border-color:transparent">Logistique</span>
+          <span class="pill">Agents</span>
+          <span class="pill">OR-tools</span>
+          <span class="pill">LangGraph</span>
+        </div>
+      </div>
+      <div class="mc-right">
+        <div class="mc-budget">
+          <div class="mc-budget-num">48–68 k€</div>
+          <div class="mc-budget-label">FORFAIT · 10 SEMAINES</div>
+        </div>
+        <div class="mc-stats">
+          <span><b>12</b> propositions</span>
+          <span>Clôture 6j</span>
+        </div>
+        <div class="mc-cta">
+          <button class="btn btn-ghost btn-sm">Sauver</button>
+          <button class="btn btn-primary btn-sm">Envoyer proposition</button>
+        </div>
+      </div>
+    </a>
+
+    <!-- MISSION 6 -->
+    <a class="mission-card" href="#">
+      <div class="mc-co" style="background:#D1FAE5;color:#047857">B</div>
+      <div class="mc-body">
+        <div class="mc-meta">
+          <span>il y a 5j</span>
+          <span style="color:var(--muted)">58% match</span>
+        </div>
+        <h3 class="mc-title">Modèle de valorisation immobilière (annonces + données macro)</h3>
+        <p class="mc-co-name"><b>Bivouac Immobilier</b> · Porto, PT · 10–50 employés</p>
+        <p class="mc-desc">Agence résidentielle boutique cherche un modèle de valorisation défendable sur la grande région de Porto. Fournira 8 années d'annonces historiques + prix de vente. Sortie intégrable au CRM.</p>
+        <div class="mc-tags">
+          <span class="pill" style="background:#D1FAE5;color:#047857;border-color:transparent">Immobilier</span>
+          <span class="pill">ML</span>
+          <span class="pill">XGBoost</span>
+          <span class="pill">CRM</span>
+        </div>
+      </div>
+      <div class="mc-right">
+        <div class="mc-budget">
+          <div class="mc-budget-num">14–19 k€</div>
+          <div class="mc-budget-label">FORFAIT · 5 SEMAINES</div>
+        </div>
+        <div class="mc-stats">
+          <span><b>5</b> propositions</span>
+          <span>Clôture 12j</span>
+        </div>
+        <div class="mc-cta">
+          <button class="btn btn-ghost btn-sm">Sauver</button>
+          <button class="btn btn-primary btn-sm">Envoyer proposition</button>
+        </div>
+      </div>
+    </a>
+
+    <!-- MISSION 7 -->
+    <a class="mission-card" href="#">
+      <div class="mc-co" style="background:#FFEDD5;color:#C2410C">P</div>
+      <div class="mc-body">
+        <div class="mc-meta">
+          <span>il y a 5j</span>
+          <span style="color:var(--accent)">79% match</span>
+        </div>
+        <h3 class="mc-title">Pipeline CV de détection de défauts pour moules d'injection plastique</h3>
+        <p class="mc-co-name"><b>Proline Manufacturing</b> · Stuttgart, DE · 200–500 employés</p>
+        <p class="mc-desc">Remplacer le contrôle qualité manuel en fin de ligne par un système de vision. Inférence edge requise — pas d'aller-retour cloud. Caméras de ligne existantes (Basler) mais ouverts à une re-spec. Présence sur site en Allemagne préférée (1 semaine de lancement).</p>
+        <div class="mc-tags">
+          <span class="pill" style="background:#FFEDD5;color:#C2410C;border-color:transparent">Industrie 4.0</span>
+          <span class="pill">Vision par ordinateur</span>
+          <span class="pill">YOLO</span>
+          <span class="pill">Edge</span>
+        </div>
+      </div>
+      <div class="mc-right">
+        <div class="mc-budget">
+          <div class="mc-budget-num">55–72 k€</div>
+          <div class="mc-budget-label">FORFAIT · 8 SEMAINES</div>
+        </div>
+        <div class="mc-stats">
+          <span><b>11</b> propositions</span>
+          <span>Clôture 9j</span>
+        </div>
+        <div class="mc-cta">
+          <button class="btn btn-ghost btn-sm">Sauver</button>
+          <button class="btn btn-primary btn-sm">Envoyer proposition</button>
+        </div>
+      </div>
+    </a>
+
+    <!-- MISSION 8 -->
+    <a class="mission-card" href="#">
+      <div class="mc-co" style="background:#FEE2E2;color:#B91C1C">F</div>
+      <div class="mc-body">
+        <div class="mc-meta">
+          <span>il y a 6j</span>
+          <span style="color:var(--accent)">74% match</span>
+        </div>
+        <h3 class="mc-title">Assistant d'apprentissage adaptatif pour plateforme de formation pro</h3>
+        <p class="mc-co-name"><b>Flash Academy</b> · Madrid, ES · 50–200 employés</p>
+        <p class="mc-desc">Construire un tuteur LLM qui s'adapte au rythme de l'apprenant dans notre LMS existant. Doit générer des questions d'entraînement, donner un feedback noté et faire remonter les lacunes pour les formateurs. Espagnol &amp; anglais requis.</p>
+        <div class="mc-tags">
+          <span class="pill" style="background:#FEE2E2;color:#B91C1C;border-color:transparent">Éducation</span>
+          <span class="pill">LMS</span>
+          <span class="pill">Apprentissage adaptatif</span>
+          <span class="pill">GPT-4o</span>
+        </div>
+      </div>
+      <div class="mc-right">
+        <div class="mc-budget">
+          <div class="mc-budget-num">26–34 k€</div>
+          <div class="mc-budget-label">FORFAIT · 6 SEMAINES</div>
+        </div>
+        <div class="mc-stats">
+          <span><b>16</b> propositions</span>
+          <span>Clôture 4j</span>
+        </div>
+        <div class="mc-cta">
+          <button class="btn btn-ghost btn-sm">Sauver</button>
+          <button class="btn btn-primary btn-sm">Envoyer proposition</button>
+        </div>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="load-more">
+    <button class="btn btn-ghost btn-lg">
+      Charger 24 missions supplémentaires
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 13l5 5 5-5M7 6l5 5 5-5"/></svg>
+    </button>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><span>iA</span></span>
+        <span>iAplace<span class="brand-dot">.</span></span>
+      </a>
+      <p style="font-size:14px;color:var(--muted);max-width:280px;line-height:1.55;margin-top:16px">La marketplace des spécialistes IA validés par l'Académie.</p>
+    </div>
+    <div>
+      <h5>Marketplace</h5>
+      <ul>
+        <li><a href="browse-experts.html">Parcourir les experts</a></li>
+        <li><a href="browse-missions.html">Parcourir les missions</a></li>
+        <li><a href="how-it-works.html">Comment ça marche</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Académie</h5>
+      <ul>
+        <li><a href="#">Programme</a></li>
+        <li><a href="#">Certification</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Société</h5>
+      <ul>
+        <li><a href="#">À propos</a></li>
+        <li><a href="#">Confiance &amp; sécurité</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2026 iAplace SAS</div>
+    <div>v2.4 · statut : tous systèmes opérationnels</div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.role-toggle button, .tab-row button:not(:last-child), .view-toggle button').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const siblings = btn.parentElement.querySelectorAll('button');
+      siblings.forEach(b => {
+        if (b !== btn.parentElement.querySelector('button:last-child') || !btn.parentElement.classList.contains('tab-row')) {
+          b.classList.remove('active');
+        }
+      });
+      btn.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
